@@ -1,0 +1,75 @@
+{{define "layout.html"}}
+<!DOCTYPE html>
+<html lang="en" data-banner="white">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citizen Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="/">Citizen Archive</a>
+    <div class="banner-right">
+      <button type="button" class="upload-btn" id="upload-open" {{if not .User}}disabled title="Sign in to upload"{{end}}>+ <span class="label-full">Upload</span></button>
+      {{if .User}}
+        <span class="user-chip">{{.User.DisplayName}}</span>
+      {{else}}
+        <div class="auth-links">
+          <button type="button" id="loginBtn">Log In</button>
+          <span class="dot-sep">/</span>
+          <button type="button" id="signupBtn">Sign Up</button>
+        </div>
+      {{end}}
+      <div class="swatchbox" id="swatchbox" role="group" aria-label="Banner color">
+        <button type="button" data-c="white" class="active" title="White banner"></button>
+        <button type="button" data-c="gray" title="Gray banner"></button>
+        <button type="button" data-c="black" title="Black banner"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="popover" id="authPopover" hidden>
+    <div class="popover-title" id="popoverTitle">Continue with</div>
+    <a class="oauth-btn" id="oauthGoogle" href="{{.AuthBaseURL}}/auth/google"><span class="oauth-icon">G</span> Continue with Google</a>
+    <a class="oauth-btn" id="oauthGithub" href="{{.AuthBaseURL}}/auth/github"><span class="oauth-icon">⌥</span> Continue with GitHub</a>
+  </div>
+
+  <main>
+    {{template "main" .}}
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="/about">About</a>
+        <a href="/search/syntax">Search Syntax</a>
+      </div>
+      <div class="footer-col center">
+        <span class="footer-support-phrase">Need help finding something? Our customer support team is here for you.</span>
+      </div>
+      <div class="footer-col right">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Media viewer">
+    <div id="lightbox-content"></div>
+  </div>
+
+  <div class="upload-overlay" id="upload-modal" hidden role="dialog" aria-modal="true" aria-label="Upload">
+    {{template "upload-form.html" .}}
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
+{{end}}

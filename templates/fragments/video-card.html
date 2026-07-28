@@ -1,0 +1,14 @@
+{{define "video-card.html"}}
+<div class="modal-box">
+  <button type="button" class="modal-close" data-close-lightbox aria-label="Close">&times;</button>
+  <div class="modal-media">
+    <iframe src="{{.Video.PlayerURL}}" title="{{.Video.Title}}" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <span class="tag-location">{{.Video.Location}}</span>
+    <span class="tag-date">{{.Video.TakenOn}}</span>
+  </div>
+  <div class="modal-info">
+    <h3>{{.Video.Title}}</h3>
+    <p>{{.Video.Description}}</p>
+  </div>
+</div>
+{{end}}

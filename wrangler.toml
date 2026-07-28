@@ -1,0 +1,25 @@
+name = "citizen-archive"
+main = "./build/worker.mjs"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["streams_enable_constructors"]
+
+[build]
+command = "npm run build"
+
+[vars]
+APP_BASE_URL = "http://localhost:8787"
+AUTH_BASE_URL = "http://localhost:8788"
+STREAM_CUSTOMER_SUBDOMAIN = "customer-subdomain"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "citizen-archive"
+database_id = "00000000-0000-0000-0000-000000000001"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "citizen-archive-photos"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "00000000-0000-0000-0000-000000000002"

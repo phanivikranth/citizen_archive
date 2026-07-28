@@ -1,0 +1,10 @@
+{{define "video-row-item.html"}}
+<div class="card video-card{{if .IsNew}} new-badge{{end}}" tabindex="0" data-lightbox="video" data-id="{{.ID}}"
+  data-gif="{{.ThumbnailGIF}}" data-poster="{{.ThumbnailPoster}}">
+  <img class="video-thumb" src="{{.ThumbnailPoster}}" alt="{{.Title}}">
+  <span class="tag-location">{{.Location}}</span>
+  <span class="tag-date">{{.TakenOn}}</span>
+  <span class="card-title">{{truncate .Title 40}}</span>
+  <span class="play-badge">▶</span>
+</div>
+{{end}}

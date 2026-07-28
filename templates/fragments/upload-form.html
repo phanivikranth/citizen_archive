@@ -1,0 +1,36 @@
+{{define "upload-form.html"}}
+<div class="upload-box">
+  <button type="button" class="upload-close" id="upload-cancel" aria-label="Close">&times;</button>
+  <h3>Add to the Archive</h3>
+  <p class="sub">Photos and videos are published immediately and visible to everyone.</p>
+  <form id="upload-form">
+    <div class="dropzone" id="dropzone">
+      <span class="dz-label" id="dzLabel"><strong>Choose a file</strong> or drag it here — photo or video</span>
+      <input type="file" id="upload-file" name="file" accept="image/*,video/*">
+    </div>
+    <div class="field">
+      <label for="upTitle">Title</label>
+      <input type="text" id="upTitle" name="title" required placeholder="e.g. Fishing boats returning at dusk">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="upLocation">Location</label>
+        <input type="text" id="upLocation" name="location" required placeholder="e.g. Reykjavik, Iceland">
+      </div>
+      <div class="field">
+        <label for="upDate">Date</label>
+        <input type="date" id="upDate" name="taken_on" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="upDesc">Description</label>
+      <textarea id="upDesc" name="description" placeholder="A little context on where and when this was captured…"></textarea>
+    </div>
+    <div class="upload-actions">
+      <button type="button" class="btn-secondary" id="upload-cancel-secondary">Cancel</button>
+      <button type="submit" class="btn-primary" id="upload-submit" disabled>Publish</button>
+    </div>
+    <p class="upload-note">By publishing, you confirm you have the right to share this file.</p>
+  </form>
+</div>
+{{end}}

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" data-banner="white">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citizen Archive — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --surface:#f4f4f2;
+    --ink:#141414;
+    --muted:#6c6c6a;
+    --line: rgba(20,20,20,0.09);
+    --line-strong: rgba(20,20,20,0.16);
+    --banner-bg:#ffffff;
+    --banner-ink:#141414;
+    --banner-line: rgba(20,20,20,0.10);
+    --radius: 3px;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --accent: #d97757;
+  }
+  html[data-banner="gray"]{ --banner-bg:#e4e3df; --banner-ink:#141414; --banner-line: rgba(20,20,20,0.14); }
+  html[data-banner="black"]{ --banner-bg:#141414; --banner-ink:#f4f4f2; --banner-line: rgba(255,255,255,0.14); }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+  }
+  a{ color:inherit; }
+  button{ font-family:inherit; cursor:pointer; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ---------- TOP BANNER ---------- */
+  .topbar{
+    background:var(--banner-bg); color:var(--banner-ink);
+    border-bottom:1px solid var(--banner-line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px; height:64px; position:sticky; top:0; z-index:50;
+    transition:background .25s ease, color .25s ease;
+  }
+  .brand{
+    font-family:var(--serif); font-weight:600; font-size:22px; letter-spacing:0.2px;
+  }
+  .banner-right{ display:flex; align-items:center; gap:18px; }
+  .upload-btn{
+    display:flex; align-items:center; gap:6px;
+    background:none; border:1px solid currentColor; color:inherit;
+    padding:6px 13px; border-radius:3px; font-size:12.5px; font-weight:600;
+    letter-spacing:.02em;
+  }
+  .upload-btn:hover{ background:rgba(127,127,127,0.12); }
+  .auth-links{ display:flex; align-items:center; gap:14px; font-size:13.5px; }
+  .auth-links button{
+    background:none; border:none; color:inherit; font-size:13.5px; font-weight:500;
+    padding:6px 2px; border-bottom:1px solid transparent;
+  }
+  .auth-links button:hover{ border-bottom:1px solid currentColor; }
+  .dot-sep{ opacity:.4; font-size:12px; }
+
+  .swatchbox{
+    display:flex; width:46px; height:20px; border-radius:2px; overflow:hidden;
+    border:1px solid var(--banner-line); flex-shrink:0;
+  }
+  .swatchbox button{
+    flex:1; border:none; padding:0; margin:0; position:relative;
+  }
+  .swatchbox button[data-c="white"]{ background:#ffffff; }
+  .swatchbox button[data-c="gray"]{ background:#c7c6c1; }
+  .swatchbox button[data-c="black"]{ background:#141414; }
+  .swatchbox button.active::after{
+    content:""; position:absolute; inset:3px; border:1.5px solid var(--accent); border-radius:1px;
+  }
+
+  /* auth popover */
+  .popover{
+    position:absolute; top:56px; right:28px; background:#fff; color:#141414;
+    border:1px solid var(--line-strong); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,0.12);
+    padding:10px; display:none; flex-direction:column; gap:6px; min-width:200px; z-index:60;
+  }
+  .popover.open{ display:flex; }
+  .popover-title{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:4px 6px 2px; }
+  .oauth-btn{
+    display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line-strong);
+    border-radius:5px; padding:8px 10px; font-size:13px; font-weight:500; text-align:left;
+  }
+  .oauth-btn:hover{ background:var(--surface); }
+  .oauth-icon{ width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; }
+
+  /* ---------- SECTIONS ---------- */
+  section.row-section{ padding:26px 28px 0; }
+  .row-heading{
+    display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px;
+  }
+  .row-heading h2{ font-family:var(--serif); font-weight:500; font-size:19px; margin:0; }
+  .row-heading span{ font-size:12px; color:var(--muted); }
+
+  .scroll-row{
+    display:flex; gap:14px; overflow-x:auto; padding-bottom:22px;
+    scroll-behavior:smooth; scrollbar-width:thin;
+  }
+  .scroll-row::-webkit-scrollbar{ height:6px; }
+  .scroll-row::-webkit-scrollbar-thumb{ background:var(--line-strong); border-radius:4px; }
+
+  .row-divider{ height:1px; background:var(--line); border:none; margin:0 28px; }
+
+  /* card sizing — adaptive medium/small */
+  .card{
+    position:relative; flex:0 0 auto;
+    width:clamp(150px, 18vw, 230px);
+    height:clamp(190px, 22vw, 280px);
+    border-radius:var(--radius); overflow:hidden; background:#ddd;
+    background-size:cover; background-position:center;
+    cursor:pointer; border:1px solid var(--line);
+  }
+  .card::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.55) 100%);
+  }
+  .card .tag-location{
+    position:absolute; top:8px; right:8px; font-size:10.5px; font-weight:600;
+    color:#fff; background:rgba(0,0,0,0.4); padding:3px 7px; border-radius:2px;
+    letter-spacing:.02em; max-width:70%; text-align:right;
+  }
+  .card .tag-date{
+    position:absolute; top:30px; right:8px; font-size:9.5px; color:#fff; opacity:.85;
+    background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:2px;
+  }
+  .card .card-title{
+    position:absolute; bottom:8px; left:9px; right:9px; color:#fff; font-size:12.5px; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card.video-card .play-badge{
+    position:absolute; bottom:8px; right:9px; width:22px; height:22px; border-radius:50%;
+    background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center;
+    font-size:10px; color:#141414;
+  }
+  .card.new-badge::after{
+    content:"New"; position:absolute; top:8px; left:8px; background:var(--accent); color:#fff;
+    font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:2px; letter-spacing:.03em;
+  }
+  .card video, .card img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- SEARCH ---------- */
+  .search-wrap{ padding:34px 28px 30px; display:flex; justify-content:center; }
+  .search-inner{ display:flex; gap:10px; width:52%; min-width:320px; }
+  .search-inner input{
+    flex:1; padding:11px 14px; border:1px solid var(--line-strong); border-radius:3px;
+    font-size:14px; background:#fff; color:var(--ink);
+  }
+  .search-inner input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .search-inner button{
+    padding:11px 22px; border:1px solid var(--ink); background:var(--ink); color:#fff;
+    border-radius:3px; font-size:13.5px; font-weight:600; letter-spacing:.02em;
+  }
+  .search-inner button:hover{ background:#000; }
+
+  /* ---------- RESULTS ---------- */
+  .results-wrap{ padding:0 28px 40px; display:none; }
+  .results-wrap.active{ display:block; }
+  .results-toolbar{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;
+    font-size:12.5px; color:var(--muted);
+  }
+  .results-toolbar select{
+    font-size:12.5px; border:1px solid var(--line-strong); border-radius:3px; padding:5px 8px; background:#fff;
+  }
+  .results-panel{
+    height:420px; overflow-y:auto; border:1px solid var(--line); border-radius:4px; padding:14px;
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px; align-content:start;
+  }
+  .results-panel .mini-card{
+    position:relative; height:150px; border-radius:3px; overflow:hidden; cursor:pointer;
+    background-size:cover; background-position:center; border:1px solid var(--line);
+  }
+  .results-panel .mini-card .mini-title{
+    position:absolute; bottom:0; left:0; right:0; padding:5px 7px; font-size:11px; color:#fff;
+    background:linear-gradient(0deg, rgba(0,0,0,.65), transparent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .pagination{ display:flex; align-items:center; justify-content:center; gap:6px; margin-top:14px; }
+  .pagination button{
+    border:1px solid var(--line-strong); background:#fff; border-radius:3px; padding:6px 11px; font-size:12.5px;
+  }
+  .pagination button:disabled{ opacity:.35; cursor:default; }
+  .pagination button:hover:not(:disabled){ background:var(--surface); }
+  .pagination .page-indicator{ font-size:12.5px; color:var(--muted); margin:0 8px; }
+
+  /* ---------- MODAL (view) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,10,10,0.82); display:none;
+    align-items:center; justify-content:center; z-index:100; padding:30px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    position:relative; background:#111; border-radius:6px; overflow:hidden;
+    max-width:900px; width:100%; max-height:88vh; display:flex; flex-direction:column;
+  }
+  .modal-media{ position:relative; width:100%; background:#000; display:flex; align-items:center; justify-content:center; max-height:64vh; }
+  .modal-media img, .modal-media video{ width:100%; max-height:64vh; object-fit:contain; display:block; }
+  .modal-media .tag-location{ position:absolute; top:14px; right:14px; font-size:12px; font-weight:600; color:#fff; background:rgba(0,0,0,0.45); padding:5px 10px; border-radius:2px; }
+  .modal-media .tag-date{ position:absolute; top:44px; right:14px; font-size:11px; color:#fff; background:rgba(0,0,0,0.35); padding:3px 8px; border-radius:2px; }
+  .modal-info{ background:#fff; padding:18px 22px 20px; }
+  .modal-info h3{ font-family:var(--serif); font-weight:600; font-size:19px; margin:0 0 6px; }
+  .modal-info p{ font-size:13.5px; color:var(--muted); line-height:1.55; margin:0; }
+  .modal-close{
+    position:absolute; top:12px; left:14px; background:rgba(0,0,0,0.5); color:#fff; border:none;
+    width:28px; height:28px; border-radius:50%; font-size:15px; z-index:5;
+  }
+  .modal-close:hover{ background:rgba(0,0,0,0.7); }
+
+  /* ---------- UPLOAD MODAL ---------- */
+  .upload-overlay{
+    position:fixed; inset:0; background:rgba(10,10,10,0.6); display:none;
+    align-items:center; justify-content:center; z-index:110; padding:24px;
+  }
+  .upload-overlay.open{ display:flex; }
+  .upload-box{
+    position:relative; background:#fff; border-radius:8px; width:100%; max-width:560px;
+    max-height:90vh; overflow-y:auto; padding:26px 26px 22px;
+  }
+  .upload-box h3{ font-family:var(--serif); font-size:20px; font-weight:600; margin:0 0 4px; }
+  .upload-box .sub{ font-size:12.5px; color:var(--muted); margin:0 0 20px; }
+  .upload-close{
+    position:absolute; top:14px; right:16px; background:none; border:none; font-size:20px; color:var(--muted);
+  }
+  .upload-close:hover{ color:var(--ink); }
+
+  .dropzone{
+    border:1.5px dashed var(--line-strong); border-radius:5px; padding:22px; text-align:center;
+    cursor:pointer; margin-bottom:16px; background:var(--surface); position:relative; overflow:hidden;
+  }
+  .dropzone.has-file{ padding:0; border-style:solid; }
+  .dropzone .dz-label{ font-size:13px; color:var(--muted); }
+  .dropzone .dz-label strong{ color:var(--ink); }
+  .dropzone input[type=file]{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .dz-preview{ width:100%; max-height:220px; object-fit:contain; background:#000; display:block; }
+
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; font-weight:600; margin-bottom:5px; }
+  .field input, .field textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--line-strong); border-radius:4px;
+    font-size:13.5px; font-family:inherit; background:#fff; color:var(--ink);
+  }
+  .field textarea{ resize:vertical; min-height:64px; }
+  .field-row{ display:flex; gap:12px; }
+  .field-row .field{ flex:1; }
+  .upload-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:6px; }
+  .btn-secondary{ background:#fff; border:1px solid var(--line-strong); border-radius:4px; padding:9px 16px; font-size:13px; font-weight:600; }
+  .btn-secondary:hover{ background:var(--surface); }
+  .btn-primary{ background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:4px; padding:9px 18px; font-size:13px; font-weight:600; }
+  .btn-primary:hover{ background:#000; }
+  .btn-primary:disabled{ opacity:.4; cursor:default; }
+  .upload-note{ font-size:11px; color:var(--muted); margin-top:10px; }
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:4px; font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:200;
+  }
+  .toast.show{ opacity:1; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background:var(--surface); border-top:1px solid var(--line); padding:26px 28px; }
+  .footer-grid{ display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .footer-col{ font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:6px; min-width:160px; }
+  .footer-col a{ text-decoration:none; }
+  .footer-col a:hover{ color:var(--ink); }
+  .footer-col.center{ text-align:center; flex:1; min-width:220px; }
+  .footer-col.right{ align-items:flex-end; text-align:right; }
+  .footer-support-phrase{ font-size:12.5px; color:var(--muted); }
+
+  @media (max-width: 720px){
+    .search-inner{ width:88%; }
+    .footer-grid{ flex-direction:column; align-items:flex-start; }
+    .footer-col.right{ align-items:flex-start; text-align:left; }
+    .footer-col.center{ text-align:left; }
+    .upload-btn span.label-full{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .scroll-row{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BANNER -->
+<header class="topbar" id="topbar">
+  <div class="brand">Citizen Archive</div>
+  <div class="banner-right">
+    <button class="upload-btn" id="uploadOpenBtn">+ <span class="label-full">Upload</span></button>
+    <div class="auth-links">
+      <button id="loginBtn">Log In</button>
+      <span class="dot-sep">/</span>
+      <button id="signupBtn">Sign Up</button>
+    </div>
+    <div class="swatchbox" id="swatchbox">
+      <button data-c="white" class="active" title="White banner"></button>
+      <button data-c="gray" title="Gray banner"></button>
+      <button data-c="black" title="Black banner"></button>
+    </div>
+  </div>
+</header>
+
+<div class="popover" id="authPopover">
+  <div class="popover-title" id="popoverTitle">Continue with</div>
+  <button class="oauth-btn"><span class="oauth-icon">G</span> Continue with Google</button>
+  <button class="oauth-btn"><span class="oauth-icon">⌥</span> Continue with GitHub</button>
+</div>
+
+<!-- PHOTOS -->
+<section class="row-section">
+  <div class="row-heading">
+    <h2>Photographs</h2>
+    <span>Scroll for more</span>
+  </div>
+  <div class="scroll-row" id="photoRow"></div>
+</section>
+<hr class="row-divider">
+
+<!-- VIDEOS -->
+<section class="row-section">
+  <div class="row-heading">
+    <h2>Film &amp; Video</h2>
+    <span>Hover to preview</span>
+  </div>
+  <div class="scroll-row" id="videoRow"></div>
+</section>
+<hr class="row-divider">
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <div class="search-inner">
+    <input type="text" id="searchInput" placeholder="Search the archive — try a place, date, or title">
+    <button id="goBtn">Go</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-wrap" id="resultsWrap">
+  <div class="results-toolbar">
+    <span id="resultsSummary">Showing results</span>
+    <span>Per page:
+      <select id="perPage">
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="150">150</option>
+        <option value="200">200</option>
+      </select>
+    </span>
+  </div>
+  <div class="results-panel" id="resultsPanel"></div>
+  <div class="pagination">
+    <button id="firstPage" title="First batch">&laquo;</button>
+    <button id="prevPage" title="Previous">&lsaquo;</button>
+    <span class="page-indicator" id="pageIndicator">Batch 1 of 1</span>
+    <button id="nextPage" title="Next">&rsaquo;</button>
+    <button id="lastPage" title="Last batch">&raquo;</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <a href="#">About</a>
+      <a href="#">Search Syntax</a>
+    </div>
+    <div class="footer-col center">
+      <span class="footer-support-phrase">Need help finding something? Our customer support team is here for you.</span>
+    </div>
+    <div class="footer-col right">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- VIEW MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="modal-media" id="modalMedia"></div>
+    <div class="modal-info">
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="upload-overlay" id="uploadOverlay">
+  <div class="upload-box">
+    <button class="upload-close" id="uploadClose">&times;</button>
+    <h3>Add to the Archive</h3>
+    <p class="sub">Photos and videos are published immediately and visible to everyone.</p>
+
+    <div class="dropzone" id="dropzone">
+      <span class="dz-label" id="dzLabel"><strong>Choose a file</strong> or drag it here — photo or video</span>
+      <input type="file" id="fileInput" accept="image/*,video/*">
+    </div>
+
+    <div class="field">
+      <label for="upTitle">Title</label>
+      <input type="text" id="upTitle" placeholder="e.g. Fishing boats returning at dusk">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="upLocation">Location</label>
+        <input type="text" id="upLocation" placeholder="e.g. Reykjavik, Iceland">
+      </div>
+      <div class="field">
+        <label for="upDate">Date</label>
+        <input type="date" id="upDate">
+      </div>
+    </div>
+    <div class="field">
+      <label for="upDesc">Description</label>
+      <textarea id="upDesc" placeholder="A little context on where and when this was captured…"></textarea>
+    </div>
+
+    <div class="upload-actions">
+      <button class="btn-secondary" id="uploadCancel">Cancel</button>
+      <button class="btn-primary" id="uploadSubmit" disabled>Publish</button>
+    </div>
+    <p class="upload-note">By publishing, you confirm you have the right to share this file.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast">Published to the archive</div>
+
+<script>
+/* ---------------- DATA (placeholder — swap with real archive content) ---------------- */
+const photoData = [
+  {id:'p1', img:'https://picsum.photos/id/1015/500/650', title:'Fishing boats returning at dusk along the eastern harbor', location:'Reykjavik, Iceland', date:'1978-06-14', desc:'A fleet returns to harbor as the evening light settles over the water, documented as part of a coastal-life survey.'},
+  {id:'p2', img:'https://picsum.photos/id/1016/500/650', title:'Mountain pass', location:'Chamonix, France', date:'1965-09-02', desc:'A narrow alpine pass photographed during a mountaineering expedition, showing early signage and cairns.'},
+  {id:'p3', img:'https://picsum.photos/id/1018/500/650', title:'Terraced farmland at sunrise, viewed from the ridge above the valley', location:'Sapa, Vietnam', date:'1991-03-22', desc:'Rice terraces catch the first light of day, a scene repeated across generations of local farming families.'},
+  {id:'p4', img:'https://picsum.photos/id/1021/500/650', title:'Market stalls', location:'Marrakech, Morocco', date:'1983-11-05', desc:'Textile vendors set up before the midday heat, part of a broader documentation of regional trade routes.'},
+  {id:'p5', img:'https://picsum.photos/id/1024/500/650', title:'Coastal cliffs', location:'Dover, England', date:'1957-04-19', desc:'The white cliffs photographed from a passing ferry, a common vantage point for wartime and postwar travelers.'},
+  {id:'p6', img:'https://picsum.photos/id/1031/500/650', title:'Winter market square just after the first snowfall of the season', location:'Krakow, Poland', date:'1972-12-30', desc:'Vendors close early as snow accumulates, one of the few color photographs recovered from this collection.'},
+  {id:'p7', img:'https://picsum.photos/id/1035/500/650', title:'River crossing', location:'Kyoto, Japan', date:'1969-05-11', desc:'A wooden footbridge used daily by residents on their way to the temple district.'},
+  {id:'p8', img:'https://picsum.photos/id/1041/500/650', title:'Desert caravan crossing the dunes at first light before the heat sets in', location:'Erg Chebbi, Morocco', date:'1988-02-08', desc:'A trade caravan photographed at dawn, one of the last recorded of its kind along this route.'},
+];
+
+const videoData = [
+  {id:'v1', src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', poster:'https://picsum.photos/id/1050/500/650', title:'Street procession moving through the old quarter during the spring festival', location:'Oaxaca, Mexico', date:'1994-04-02', desc:'Footage of an annual procession, shot handheld from a rooftop overlooking the main square.'},
+  {id:'v2', src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', poster:'https://picsum.photos/id/1051/500/650', title:'Fishing harbor at work', location:'Lofoten, Norway', date:'1980-07-19', desc:'Daily unloading of the morning catch, recorded over several mornings during a maritime study.'},
+  {id:'v3', src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', poster:'https://picsum.photos/id/1052/500/650', title:'Train departing the central station at dawn', location:'Lisbon, Portugal', date:'1966-10-03', desc:'One of the earliest surviving reels from this collection, showing the platform before renovation.'},
+  {id:'v4', src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', poster:'https://picsum.photos/id/1053/500/650', title:'Children playing in the plaza fountain on a summer afternoon', location:'Seville, Spain', date:'1975-08-21', desc:'Community life recorded during a heatwave, part of a broader public-space documentation project.'},
+  {id:'v5', src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4', poster:'https://picsum.photos/id/1054/500/650', title:'Glacier calving', location:'Jokulsarlon, Iceland', date:'2003-06-30', desc:'A rare recorded calving event, used later in regional climate documentation efforts.'},
+];
+
+function truncate(str, n){ return str.length > n ? str.slice(0, n-1) + '…' : str; }
+function fmtDate(d){ const dt = new Date(d); return dt.toLocaleDateString('en-US', {year:'numeric', month:'short', day:'numeric'}); }
+
+/* ---------------- RENDER PHOTO ROW ---------------- */
+const photoRow = document.getElementById('photoRow');
+function renderPhotoCard(p, prepend){
+  const el = document.createElement('div');
+  el.className = 'card' + (p.isNew ? ' new-badge' : '');
+  el.style.backgroundImage = `url(${p.img})`;
+  el.innerHTML = `
+    <span class="tag-location">${p.location}</span>
+    <span class="tag-date">${fmtDate(p.date)}</span>
+    <span class="card-title">${truncate(p.title, 46)}</span>
+  `;
+  el.addEventListener('click', ()=>openModal('photo', p));
+  if(prepend) photoRow.insertBefore(el, photoRow.firstChild);
+  else photoRow.appendChild(el);
+}
+photoData.forEach(p=>renderPhotoCard(p, false));
+
+/* ---------------- RENDER VIDEO ROW ---------------- */
+const videoRow = document.getElementById('videoRow');
+const videoCards = [];
+function renderVideoCard(v, prepend){
+  const el = document.createElement('div');
+  el.className = 'card video-card' + (v.isNew ? ' new-badge' : '');
+  el.innerHTML = `
+    <img src="${v.poster}" alt="">
+    <span class="tag-location">${v.location}</span>
+    <span class="tag-date">${fmtDate(v.date)}</span>
+    <span class="card-title">${truncate(v.title, 40)}</span>
+    <span class="play-badge">▶</span>
+  `;
+  el.addEventListener('click', ()=>openModal('video', v));
+  if(prepend){ videoRow.insertBefore(el, videoRow.firstChild); videoCards.unshift(el); }
+  else { videoRow.appendChild(el); videoCards.push(el); }
+  reindexVideoCards();
+}
+function reindexVideoCards(){
+  videoCards.forEach((c, i)=> c.dataset.index = i);
+}
+videoData.forEach(v=>renderVideoCard(v, false));
+
+/* hover-sequence playback: play ~12s of each video, then advance to next */
+let sequenceActive = false;
+let sequenceTimer = null;
+let activeVideoEl = null;
+
+function stopSequence(){
+  sequenceActive = false;
+  clearTimeout(sequenceTimer);
+  if(activeVideoEl){ activeVideoEl.pause(); activeVideoEl.remove(); activeVideoEl = null; }
+  videoCards.forEach(c=>{
+    const img = c.querySelector('img');
+    if(img) img.style.display = '';
+  });
+}
+
+function playCardAt(startIndex){
+  if(!sequenceActive || startIndex >= videoCards.length) { stopSequence(); return; }
+  const card = videoCards[startIndex];
+  const data = videoData[startIndex];
+  if(!card || !data) { stopSequence(); return; }
+  const img = card.querySelector('img');
+  const vid = document.createElement('video');
+  vid.src = data.src; vid.muted = true; vid.playsInline = true; vid.autoplay = true;
+  vid.style.position='absolute'; vid.style.inset='0'; vid.style.width='100%'; vid.style.height='100%'; vid.style.objectFit='cover';
+  card.insertBefore(vid, card.firstChild);
+  if(img) img.style.display = 'none';
+  activeVideoEl = vid;
+  vid.play().catch(()=>{});
+  sequenceTimer = setTimeout(()=>{
+    vid.pause(); vid.remove();
+    if(img) img.style.display = '';
+    activeVideoEl = null;
+    playCardAt(startIndex + 1);
+  }, 12000);
+}
+
+videoRow.addEventListener('mouseenter', (e)=>{
+  const card = e.target.closest('.video-card');
+  if(!card || sequenceActive) return;
+  sequenceActive = true;
+  playCardAt(parseInt(card.dataset.index));
+}, true);
+
+videoRow.addEventListener('mouseleave', ()=>{ stopSequence(); });
+
+/* ---------------- VIEW MODAL ---------------- */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalMedia = document.getElementById('modalMedia');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+
+function openModal(type, item){
+  stopSequence();
+  modalTitle.textContent = item.title;
+  modalDesc.textContent = item.desc;
+  if(type === 'photo'){
+    const bigImg = item.img.includes('picsum') ? item.img.replace('500/650','1000/1300') : item.img;
+    modalMedia.innerHTML = `<img src="${bigImg}" alt="">
+      <span class="tag-location">${item.location}</span>
+      <span class="tag-date">${fmtDate(item.date)}</span>`;
+  } else {
+    modalMedia.innerHTML = `<video src="${item.src}" controls autoplay poster="${item.poster || ''}"></video>
+      <span class="tag-location">${item.location}</span>
+      <span class="tag-date">${fmtDate(item.date)}</span>`;
+  }
+  modalOverlay.classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+function closeModal(){
+  modalOverlay.classList.remove('open');
+  modalMedia.innerHTML = '';
+}
+
+/* ---------------- BANNER COLOR SWITCHER ---------------- */
+const swatchbox = document.getElementById('swatchbox');
+swatchbox.querySelectorAll('button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.documentElement.setAttribute('data-banner', btn.dataset.c);
+    swatchbox.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+/* ---------------- LOGIN / SIGNUP MINIMAL OAUTH POPOVER ---------------- */
+const authPopover = document.getElementById('authPopover');
+const popoverTitle = document.getElementById('popoverTitle');
+document.getElementById('loginBtn').addEventListener('click', (e)=>{ togglePopover('Log in with'); e.stopPropagation(); });
+document.getElementById('signupBtn').addEventListener('click', (e)=>{ togglePopover('Sign up with'); e.stopPropagation(); });
+function togglePopover(label){
+  popoverTitle.textContent = label;
+  authPopover.classList.toggle('open');
+}
+document.addEventListener('click', (e)=>{ if(!authPopover.contains(e.target)) authPopover.classList.remove('open'); });
+
+/* ---------------- UPLOAD FLOW ---------------- */
+const uploadOverlay = document.getElementById('uploadOverlay');
+const uploadOpenBtn = document.getElementById('uploadOpenBtn');
+const uploadClose = document.getElementById('uploadClose');
+const uploadCancel = document.getElementById('uploadCancel');
+const dropzone = document.getElementById('dropzone');
+const dzLabel = document.getElementById('dzLabel');
+const fileInput = document.getElementById('fileInput');
+const upTitle = document.getElementById('upTitle');
+const upLocation = document.getElementById('upLocation');
+const upDate = document.getElementById('upDate');
+const upDesc = document.getElementById('upDesc');
+const uploadSubmit = document.getElementById('uploadSubmit');
+const toast = document.getElementById('toast');
+
+let pendingFile = null;
+let pendingType = null; // 'photo' | 'video'
+let pendingObjectUrl = null;
+
+function openUpload(){ uploadOverlay.classList.add('open'); }
+function closeUpload(){
+  uploadOverlay.classList.remove('open');
+  resetUploadForm();
+}
+function resetUploadForm(){
+  pendingFile = null; pendingType = null;
+  if(pendingObjectUrl){ URL.revokeObjectURL(pendingObjectUrl); pendingObjectUrl = null; }
+  fileInput.value = '';
+  upTitle.value = ''; upLocation.value = ''; upDate.value = ''; upDesc.value = '';
+  dropzone.classList.remove('has-file');
+  dzLabel.innerHTML = '<strong>Choose a file</strong> or drag it here — photo or video';
+  const oldPreview = dropzone.querySelector('.dz-preview');
+  if(oldPreview) oldPreview.remove();
+  const oldLabelWrap = dropzone.querySelector('.dz-label');
+  if(oldLabelWrap) dropzone.insertBefore(oldLabelWrap, dropzone.firstChild);
+  updateSubmitState();
+}
+function updateSubmitState(){
+  uploadSubmit.disabled = !(pendingFile && upTitle.value.trim() && upLocation.value.trim() && upDate.value);
+}
+
+uploadOpenBtn.addEventListener('click', openUpload);
+uploadClose.addEventListener('click', closeUpload);
+uploadCancel.addEventListener('click', closeUpload);
+uploadOverlay.addEventListener('click', (e)=>{ if(e.target === uploadOverlay) closeUpload(); });
+
+fileInput.addEventListener('change', ()=>{
+  const file = fileInput.files[0];
+  if(!file) return;
+  pendingFile = file;
+  pendingType = file.type.startsWith('video') ? 'video' : 'photo';
+  if(pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
+  pendingObjectUrl = URL.createObjectURL(file);
+
+  dropzone.classList.add('has-file');
+  const oldPreview = dropzone.querySelector('.dz-preview');
+  if(oldPreview) oldPreview.remove();
+  dzLabel.style.display = 'none';
+
+  let previewEl;
+  if(pendingType === 'video'){
+    previewEl = document.createElement('video');
+    previewEl.src = pendingObjectUrl; previewEl.controls = true; previewEl.muted = true;
+  } else {
+    previewEl = document.createElement('img');
+    previewEl.src = pendingObjectUrl;
+  }
+  previewEl.className = 'dz-preview';
+  dropzone.appendChild(previewEl);
+  if(!upTitle.value.trim()){
+    upTitle.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g,' ');
+  }
+  updateSubmitState();
+});
+
+[upTitle, upLocation, upDate].forEach(el=> el.addEventListener('input', updateSubmitState));
+
+uploadSubmit.addEventListener('click', ()=>{
+  if(uploadSubmit.disabled) return;
+  const item = {
+    id: 'u' + Date.now(),
+    title: upTitle.value.trim(),
+    location: upLocation.value.trim(),
+    date: upDate.value,
+    desc: upDesc.value.trim() || 'No description provided.',
+    isNew: true
+  };
+  if(pendingType === 'photo'){
+    item.img = pendingObjectUrl;
+    photoData.unshift(item);
+    renderPhotoCard(item, true);
+  } else {
+    item.src = pendingObjectUrl;
+    item.poster = '';
+    videoData.unshift(item);
+    renderVideoCard(item, true);
+  }
+  pendingObjectUrl = null; // now owned by the card, don't revoke on reset
+  showToast('Published to the archive');
+  closeUpload();
+});
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), 2200);
+}
+
+/* ---------------- SEARCH + PAGINATED RESULTS ---------------- */
+let filtered = [];
+let currentPage = 1;
+let perPage = 50;
+
+const resultsWrap = document.getElementById('resultsWrap');
+const resultsPanel = document.getElementById('resultsPanel');
+const resultsSummary = document.getElementById('resultsSummary');
+const pageIndicator = document.getElementById('pageIndicator');
+const perPageSelect = document.getElementById('perPage');
+
+function getAllItems(){
+  return [
+    ...photoData.map(p=>({...p, type:'photo'})),
+    ...videoData.map(v=>({...v, type:'video'}))
+  ];
+}
+
+function runSearch(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const allItems = getAllItems();
+  filtered = !q ? allItems.slice() : allItems.filter(it =>
+    it.title.toLowerCase().includes(q) || it.location.toLowerCase().includes(q) || (it.date||'').includes(q)
+  );
+  currentPage = 1;
+  perPage = parseInt(perPageSelect.value);
+  resultsWrap.classList.add('active');
+  renderResults();
+}
+
+function renderResults(){
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * perPage;
+  const pageItems = filtered.slice(start, start + perPage);
+
+  resultsSummary.textContent = `${filtered.length} result${filtered.length!==1?'s':''} found`;
+  pageIndicator.textContent = `Batch ${currentPage} of ${totalPages}`;
+
+  resultsPanel.innerHTML = '';
+  pageItems.forEach(it=>{
+    const el = document.createElement('div');
+    el.className = 'mini-card';
+    el.style.backgroundImage = `url(${it.type==='photo' ? it.img : (it.poster||'')})`;
+    el.innerHTML = `<span class="mini-title">${truncate(it.title, 34)}</span>`;
+    el.addEventListener('click', ()=> openModal(it.type, it));
+    resultsPanel.appendChild(el);
+  });
+
+  document.getElementById('firstPage').disabled = currentPage === 1;
+  document.getElementById('prevPage').disabled = currentPage === 1;
+  document.getElementById('nextPage').disabled = currentPage === totalPages;
+  document.getElementById('lastPage').disabled = currentPage === totalPages;
+
+  document.getElementById('firstPage').onclick = ()=>{ currentPage = 1; renderResults(); };
+  document.getElementById('prevPage').onclick = ()=>{ currentPage--; renderResults(); };
+  document.getElementById('nextPage').onclick = ()=>{ currentPage++; renderResults(); };
+  document.getElementById('lastPage').onclick = ()=>{ currentPage = totalPages; renderResults(); };
+}
+
+document.getElementById('goBtn').addEventListener('click', runSearch);
+document.getElementById('searchInput').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') runSearch(); });
+perPageSelect.addEventListener('change', ()=>{ perPage = parseInt(perPageSelect.value); currentPage = 1; renderResults(); });
+</script>
+</body>
+</html>

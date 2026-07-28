@@ -1,0 +1,15 @@
+{
+  "name": "citizen-archive",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "go run github.com/syumai/workers/cmd/workers-assets-gen -mode tinygo && tinygo build -o ./build/app.wasm -target wasm -no-debug ./cmd/worker",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "db:migrate:local": "wrangler d1 execute DB --local --file=./migrations/0001_init.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.109.2"
+  }
+}

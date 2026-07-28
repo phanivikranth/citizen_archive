@@ -1,0 +1,7 @@
+{{define "photo-row.html"}}
+{{range .Photos}}
+  {{template "photo-row-item.html" .}}
+{{else}}
+  <p class="muted">No photographs yet.</p>
+{{end}}
+{{end}}

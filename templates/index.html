@@ -1,0 +1,43 @@
+{{define "main"}}
+{{if eq .ContentPage "about"}}
+<section class="row-section prose">
+  <h1>About</h1>
+  <p>Citizen Archive is a community-maintained collection of photos and videos. Uploads publish immediately for signed-in contributors.</p>
+</section>
+{{else}}
+<section class="row-section" aria-label="Photographs">
+  <div class="row-heading">
+    <h2>Photographs</h2>
+    <span>Scroll for more</span>
+  </div>
+  <div id="photo-rail" class="scroll-row" hx-get="/fragments/photos" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading photographs…</p>
+  </div>
+</section>
+<hr class="row-divider">
+
+<section class="row-section" aria-label="Film and video">
+  <div class="row-heading">
+    <h2>Film &amp; Video</h2>
+    <span>Hover to preview</span>
+  </div>
+  <div id="video-rail" class="scroll-row" hx-get="/fragments/videos" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading videos…</p>
+  </div>
+</section>
+<hr class="row-divider">
+
+<div class="search-wrap" aria-label="Search">
+  <form class="search-inner" hx-get="/search" hx-target="#resultsWrap" hx-swap="innerHTML" hx-push-url="true">
+    <input type="search" name="q" value="{{.SearchQuery}}" placeholder="Search the archive — try a place, date, or title" aria-label="Search">
+    <button type="submit">Go</button>
+  </form>
+</div>
+
+<div class="results-wrap{{if .SearchPage}} active{{end}}" id="resultsWrap">
+  {{if .SearchPage}}
+    {{template "search-results.html" .}}
+  {{end}}
+</div>
+{{end}}
+{{end}}

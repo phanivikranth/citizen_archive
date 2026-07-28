@@ -1,0 +1,33 @@
+# Build & dependencies
+/build/
+/node_modules/
+/auth-service/node_modules/
+*.wasm
+*.zip
+
+# Wrangler / Cloudflare local
+/.wrangler/
+/auth-service/.wrangler/
+
+# Secrets (never commit)
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+
+# Local reference clone (not part of the app)
+_ref_workers/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log
+
+# Go test cache
+*.test
+*.out

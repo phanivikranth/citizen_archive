@@ -1,0 +1,30 @@
+{{define "search-results.html"}}
+<div class="results-toolbar">
+  <span>{{.SearchPage.Total}} result{{if ne .SearchPage.Total 1}}s{{end}} found</span>
+  <span>Per page:
+    <select name="size" aria-label="Results batch size" form="search-pagination">
+      {{range (slice 50 100 150 200)}}
+        <option value="{{.}}" {{if eq $.SearchPage.PageSize .}}selected{{end}}>{{.}}</option>
+      {{end}}
+    </select>
+  </span>
+</div>
+<div class="results-panel">
+  {{range .SearchPage.Hits}}
+    <div class="mini-card" tabindex="0" data-lightbox="{{.Kind}}" data-id="{{.ID}}" style="background-image:url('{{.ImageURL}}')">
+      <span class="mini-title">{{truncate .Title 34}}</span>
+    </div>
+  {{else}}
+    <p class="muted">No matches.</p>
+  {{end}}
+</div>
+<form id="search-pagination" class="pagination" hx-get="/search" hx-target="#resultsWrap" hx-swap="innerHTML" hx-push-url="true">
+  <input type="hidden" name="q" value="{{.SearchPage.Query}}">
+  <input type="hidden" name="size" value="{{.SearchPage.PageSize}}" id="pagination-size">
+  <button type="submit" name="page" value="1" {{if le .SearchPage.Page 1}}disabled{{end}} title="First batch">&laquo;</button>
+  <button type="submit" name="page" value="{{sub .SearchPage.Page 1}}" {{if le .SearchPage.Page 1}}disabled{{end}} title="Previous">&lsaquo;</button>
+  <span class="page-indicator">Batch {{.SearchPage.Page}} of {{.SearchPage.TotalPages}}</span>
+  <button type="submit" name="page" value="{{add .SearchPage.Page 1}}" {{if ge .SearchPage.Page .SearchPage.TotalPages}}disabled{{end}} title="Next">&rsaquo;</button>
+  <button type="submit" name="page" value="{{.SearchPage.TotalPages}}" {{if ge .SearchPage.Page .SearchPage.TotalPages}}disabled{{end}} title="Last batch">&raquo;</button>
+</form>
+{{end}}

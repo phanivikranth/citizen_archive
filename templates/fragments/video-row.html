@@ -1,0 +1,9 @@
+{{define "video-row.html"}}
+<div class="video-track" data-video-sequence>
+{{range .Videos}}
+  {{template "video-row-item.html" .}}
+{{else}}
+  <p class="muted">No ready videos yet.</p>
+{{end}}
+</div>
+{{end}}

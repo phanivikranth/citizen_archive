@@ -1,0 +1,8 @@
+{{define "photo-row-item.html"}}
+<div class="card{{if .IsNew}} new-badge{{end}}" tabindex="0" data-lightbox="photo" data-id="{{.ID}}">
+  <img src="{{.ImageURL}}" alt="{{.Title}}">
+  <span class="tag-location">{{.Location}}</span>
+  <span class="tag-date">{{.TakenOn}}</span>
+  <span class="card-title">{{truncate .Title 46}}</span>
+</div>
+{{end}}

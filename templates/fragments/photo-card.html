@@ -1,0 +1,14 @@
+{{define "photo-card.html"}}
+<div class="modal-box">
+  <button type="button" class="modal-close" data-close-lightbox aria-label="Close">&times;</button>
+  <div class="modal-media">
+    <img src="{{.Photo.ImageURL}}" alt="{{.Photo.Title}}">
+    <span class="tag-location">{{.Photo.Location}}</span>
+    <span class="tag-date">{{.Photo.TakenOn}}</span>
+  </div>
+  <div class="modal-info">
+    <h3>{{.Photo.Title}}</h3>
+    <p>{{.Photo.Description}}</p>
+  </div>
+</div>
+{{end}}
